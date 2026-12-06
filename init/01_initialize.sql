@@ -1,0 +1,3 @@
+CREATE DATABASE metabaseappdb;
+
+CREATE SCHEMA IF NOT EXISTS analytics;

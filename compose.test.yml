@@ -1,0 +1,16 @@
+services:
+
+  postgres:
+    container_name: bigdatanifi-test-postgres
+
+  kafka:
+    container_name: bigdatanifi-test-kafka
+
+  nifi:
+    container_name: bigdatanifi-test-nifi
+
+  metabase:
+    container_name: bigdatanifi-test-metabase
+
+  producer:
+    container_name: bigdatanifi-test-producer

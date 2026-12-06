@@ -1,0 +1,389 @@
+{
+  "collection": "Лабораторная работа № 5 — BigDataNiFi",
+  "dashboards": [
+    {
+      "name": "1. Продажи по продуктам",
+      "description": "Анализ выручки, объёма продаж, популярности продуктов, рейтингов и количества отзывов.",
+      "cards": [
+        {
+          "name": "Общая выручка по категориям товаров",
+          "description": "Суммарная выручка по каждой категории товаров на основе аналитической витрины mart_product_sales.",
+          "sql": "SELECT\n    category AS \"Категория\",\n    total_revenue AS \"Выручка\"\nFROM analytics.mart_product_sales\nWHERE report_type = 'revenue_by_category'\nORDER BY total_revenue DESC;",
+          "display": "bar",
+          "visualization_settings": {
+            "graph.x_axis.scale": "ordinal",
+            "graph.dimensions": [
+              "Категория"
+            ],
+            "graph.metrics": [
+              "Выручка"
+            ]
+          },
+          "dashboard_visualization_settings": {},
+          "row": 0,
+          "col": 0,
+          "size_x": 12,
+          "size_y": 9
+        },
+        {
+          "name": "Топ-10 продаваемых продуктов",
+          "description": "Рейтинг товаров по количеству проданных единиц с указанием бренда и выручки.",
+          "sql": "SELECT\n    position AS \"Место\",\n    product_id AS \"ID товара\",\n    product_name AS \"Товар\",\n    brand AS \"Бренд\",\n    total_quantity AS \"Продано единиц\",\n    total_revenue AS \"Выручка\"\nFROM analytics.mart_product_sales\nWHERE report_type = 'top10_products'\nORDER BY position;",
+          "display": "table",
+          "visualization_settings": {
+            "table.pivot_column": "Продано единиц",
+            "table.cell_column": "Место"
+          },
+          "dashboard_visualization_settings": {},
+          "row": 0,
+          "col": 12,
+          "size_x": 12,
+          "size_y": 9
+        },
+        {
+          "name": "Средний рейтинг и количество отзывов",
+          "description": "Анализ рейтингов и отзывов по каждому товару",
+          "sql": "SELECT\n    product_id AS \"ID товара\",\n    product_name AS \"Товар\",\n    brand AS \"Бренд\",\n    ROUND(avg_rating, 2) AS \"Средний рейтинг\",\n    total_reviews AS \"Количество отзывов\"\nFROM analytics.mart_product_sales\nWHERE report_type = 'product_statistics'\nORDER BY product_id;",
+          "display": "table",
+          "visualization_settings": {
+            "table.pivot_column": "Товар",
+            "table.cell_column": "ID товара"
+          },
+          "dashboard_visualization_settings": {},
+          "row": 9,
+          "col": 0,
+          "size_x": 24,
+          "size_y": 9
+        }
+      ]
+    },
+    {
+      "name": "2. Продажи по клиентам",
+      "description": "Анализ покупательского поведения, географического распределения клиентов и среднего чека",
+      "cards": [
+        {
+          "name": "Топ-10 клиентов по сумме покупок",
+          "description": "Рейтинг клиентов по общей стоимости покупок",
+          "sql": "SELECT\n    position AS \"Место\",\n    customer_id AS \"ID клиента\",\n    customer_name AS \"Клиент\",\n    country AS \"Страна\",\n    total_revenue AS \"Сумма покупок\"\nFROM analytics.mart_customer_sales\nWHERE report_type = 'top10_customers'\nORDER BY position;",
+          "display": "table",
+          "visualization_settings": {
+            "table.pivot_column": "Страна",
+            "table.cell_column": "Место"
+          },
+          "dashboard_visualization_settings": {},
+          "row": 0,
+          "col": 0,
+          "size_x": 12,
+          "size_y": 8
+        },
+        {
+          "name": "Топ-10 стран по количеству клиентов",
+          "description": null,
+          "sql": "SELECT\n    country AS \"Страна\",\n    customer_count AS \"Количество клиентов\"\nFROM analytics.mart_customer_sales\nWHERE report_type = 'customers_by_country'\nORDER BY customer_count DESC, country\nLIMIT 10;",
+          "display": "row",
+          "visualization_settings": {
+            "graph.dimensions": [
+              "Страна"
+            ],
+            "graph.metrics": [
+              "Количество клиентов"
+            ]
+          },
+          "dashboard_visualization_settings": {},
+          "row": 0,
+          "col": 12,
+          "size_x": 12,
+          "size_y": 8
+        },
+        {
+          "name": "Средний чек каждого клиента",
+          "description": "Средняя стоимость покупки по каждому клиенту",
+          "sql": "SELECT\n    customer_id AS \"ID клиента\",\n    customer_name AS \"Клиент\",\n    country AS \"Страна\",\n    sales_count AS \"Количество покупок\",\n    ROUND(avg_check, 2) AS \"Средний чек\"\nFROM analytics.mart_customer_sales\nWHERE report_type = 'customer_average_check'\nORDER BY customer_id;",
+          "display": "table",
+          "visualization_settings": {
+            "table.pivot_column": "Количество покупок",
+            "table.cell_column": "ID клиента"
+          },
+          "dashboard_visualization_settings": {},
+          "row": 8,
+          "col": 0,
+          "size_x": 24,
+          "size_y": 9
+        }
+      ]
+    },
+    {
+      "name": "3. Продажи по времени",
+      "description": "Анализ динамики продаж, сезонности, изменения выручки и среднего размера заказа",
+      "cards": [
+        {
+          "name": "Динамика выручки по месяцам",
+          "description": "Изменение общей выручки в течение 2021 года",
+          "sql": "SELECT\n    period_start AS \"Месяц\",\n    total_revenue AS \"Выручка\"\nFROM analytics.mart_time_sales\nWHERE report_type = 'monthly_trends'\nORDER BY period_start;",
+          "display": "line",
+          "visualization_settings": {
+            "graph.x_axis.scale": "timeseries",
+            "graph.dimensions": [
+              "Месяц"
+            ],
+            "graph.metrics": [
+              "Выручка"
+            ]
+          },
+          "dashboard_visualization_settings": {},
+          "row": 0,
+          "col": 0,
+          "size_x": 24,
+          "size_y": 6
+        },
+        {
+          "name": "Годовые показатели продаж",
+          "description": "Итоговые показатели продаж по годам",
+          "sql": "SELECT\n    year AS \"Год\",\n    sales_count AS \"Количество продаж\",\n    total_quantity AS \"Продано единиц\",\n    total_revenue AS \"Выручка\"\nFROM analytics.mart_time_sales\nWHERE report_type = 'yearly_trends'\nORDER BY year;",
+          "display": "table",
+          "visualization_settings": {
+            "table.pivot_column": "Год",
+            "table.cell_column": "Количество продаж"
+          },
+          "dashboard_visualization_settings": {},
+          "row": 12,
+          "col": 0,
+          "size_x": 24,
+          "size_y": 6
+        },
+        {
+          "name": "Изменение выручки относительно предыдущего месяца",
+          "description": "Темп прироста и снижения месячной выручки в процентах",
+          "sql": "SELECT\n    period_start AS \"Месяц\",\n    ROUND(revenue_change_pct, 2) AS \"Изменение выручки, %\"\nFROM analytics.mart_time_sales\nWHERE report_type = 'monthly_trends'\n  AND previous_revenue IS NOT NULL\nORDER BY period_start;",
+          "display": "bar",
+          "visualization_settings": {
+            "graph.x_axis.scale": "timeseries",
+            "graph.dimensions": [
+              "Месяц"
+            ],
+            "graph.metrics": [
+              "Изменение выручки, %"
+            ]
+          },
+          "dashboard_visualization_settings": {},
+          "row": 6,
+          "col": 0,
+          "size_x": 12,
+          "size_y": 6
+        },
+        {
+          "name": "Средний размер заказа по месяцам",
+          "description": "Среднее количество проданных единиц товара на одну покупку",
+          "sql": "SELECT\n    period_start AS \"Месяц\",\n    ROUND(avg_order_quantity, 2) AS \"Средний размер заказа\"\nFROM analytics.mart_time_sales\nWHERE report_type = 'monthly_trends'\nORDER BY period_start;",
+          "display": "line",
+          "visualization_settings": {
+            "graph.x_axis.scale": "timeseries",
+            "graph.dimensions": [
+              "Месяц"
+            ],
+            "graph.metrics": [
+              "Средний размер заказа"
+            ]
+          },
+          "dashboard_visualization_settings": {},
+          "row": 6,
+          "col": 12,
+          "size_x": 12,
+          "size_y": 6
+        }
+      ]
+    },
+    {
+      "name": "4. Продажи по магазинам",
+      "description": "Анализ эффективности магазинов, географического распределения продаж и среднего чека",
+      "cards": [
+        {
+          "name": "Топ-5 магазинов по выручке",
+          "description": "Рейтинг магазинов по общей выручке",
+          "sql": "SELECT\n    position AS \"Место\",\n    store_id AS \"ID магазина\",\n    store_name AS \"Магазин\",\n    country AS \"Страна\",\n    city AS \"Город\",\n    total_revenue AS \"Выручка\"\nFROM analytics.mart_store_sales\nWHERE report_type = 'top5_stores'\nORDER BY position;",
+          "display": "table",
+          "visualization_settings": {
+            "table.pivot_column": "Выручка",
+            "table.cell_column": "Место"
+          },
+          "dashboard_visualization_settings": {},
+          "row": 0,
+          "col": 0,
+          "size_x": 24,
+          "size_y": 6
+        },
+        {
+          "name": "Топ-10 стран по выручке магазинов",
+          "description": "Географическое распределение выручки магазинов",
+          "sql": "SELECT\n    country AS \"Страна\",\n    total_revenue AS \"Выручка\"\nFROM analytics.mart_store_sales\nWHERE report_type = 'sales_by_country'\nORDER BY total_revenue DESC\nLIMIT 10;",
+          "display": "row",
+          "visualization_settings": {
+            "graph.dimensions": [
+              "Страна"
+            ],
+            "graph.metrics": [
+              "Выручка"
+            ]
+          },
+          "dashboard_visualization_settings": {},
+          "row": 6,
+          "col": 0,
+          "size_x": 12,
+          "size_y": 6
+        },
+        {
+          "name": "Топ-10 городов по выручке магазинов",
+          "description": "Распределение выручки по городам расположения магазинов",
+          "sql": "SELECT\n    CONCAT(city, ' (', country, ')') AS \"Город\",\n    total_revenue AS \"Выручка\"\nFROM analytics.mart_store_sales\nWHERE report_type = 'sales_by_city'\nORDER BY total_revenue DESC, country, city\nLIMIT 10;",
+          "display": "row",
+          "visualization_settings": {
+            "graph.dimensions": [
+              "Город"
+            ],
+            "graph.metrics": [
+              "Выручка"
+            ]
+          },
+          "dashboard_visualization_settings": {},
+          "row": 6,
+          "col": 12,
+          "size_x": 12,
+          "size_y": 6
+        },
+        {
+          "name": "Средний чек каждого магазина",
+          "description": "Средняя стоимость покупки по каждому магазину",
+          "sql": "SELECT\n    store_id AS \"ID магазина\",\n    store_name AS \"Магазин\",\n    country AS \"Страна\",\n    city AS \"Город\",\n    sales_count AS \"Количество продаж\",\n    ROUND(avg_check, 2) AS \"Средний чек\"\nFROM analytics.mart_store_sales\nWHERE report_type = 'store_average_check'\nORDER BY store_id;",
+          "display": "table",
+          "visualization_settings": {
+            "table.pivot_column": "Количество продаж",
+            "table.cell_column": "ID магазина"
+          },
+          "dashboard_visualization_settings": {},
+          "row": 12,
+          "col": 0,
+          "size_x": 24,
+          "size_y": 5
+        }
+      ]
+    },
+    {
+      "name": "5. Продажи по поставщикам",
+      "description": "Анализ эффективности поставщиков, средней стоимости товаров и географического распределения продаж",
+      "cards": [
+        {
+          "name": "Топ-5 поставщиков по выручке",
+          "description": "Рейтинг поставщиков по общей выручке от продаж",
+          "sql": "SELECT\n    position AS \"Место\",\n    supplier_id AS \"ID поставщика\",\n    supplier_name AS \"Поставщик\",\n    country AS \"Страна\",\n    total_revenue AS \"Выручка\"\nFROM analytics.mart_supplier_sales\nWHERE report_type = 'top5_suppliers'\nORDER BY position;",
+          "display": "table",
+          "visualization_settings": {
+            "table.pivot_column": "Выручка",
+            "table.cell_column": "Место"
+          },
+          "dashboard_visualization_settings": {},
+          "row": 0,
+          "col": 0,
+          "size_x": 12,
+          "size_y": 6
+        },
+        {
+          "name": "Средняя цена товаров каждого поставщика",
+          "description": "Средняя стоимость продукции по каждому поставщику",
+          "sql": "SELECT\n    supplier_id AS \"ID поставщика\",\n    supplier_name AS \"Поставщик\",\n    country AS \"Страна\",\n    ROUND(avg_product_price, 2) AS \"Средняя цена товара\"\nFROM analytics.mart_supplier_sales\nWHERE report_type = 'supplier_average_price'\nORDER BY supplier_id;",
+          "display": "table",
+          "visualization_settings": {
+            "table.pivot_column": "ID поставщика",
+            "table.cell_column": "Средняя цена товара"
+          },
+          "dashboard_visualization_settings": {},
+          "row": 6,
+          "col": 0,
+          "size_x": 24,
+          "size_y": 9
+        },
+        {
+          "name": "Топ-10 стран поставщиков по выручке",
+          "description": "Географическое распределение выручки по странам поставщиков",
+          "sql": "SELECT\n    country AS \"Страна\",\n    total_revenue AS \"Выручка\"\nFROM analytics.mart_supplier_sales\nWHERE report_type = 'sales_by_country'\nORDER BY total_revenue DESC, country\nLIMIT 10;",
+          "display": "row",
+          "visualization_settings": {
+            "graph.dimensions": [
+              "Страна"
+            ],
+            "graph.metrics": [
+              "Выручка"
+            ]
+          },
+          "dashboard_visualization_settings": {},
+          "row": 0,
+          "col": 12,
+          "size_x": 12,
+          "size_y": 6
+        }
+      ]
+    },
+    {
+      "name": "6. Качество продукции",
+      "description": "Анализ рейтингов товаров, количества отзывов и взаимосвязи рейтинга с объёмом продаж",
+      "cards": [
+        {
+          "name": "Топ-10 товаров с наивысшим рейтингом",
+          "description": "Товары с максимальными оценками покупателей",
+          "sql": "SELECT\n    position AS \"Место\",\n    product_id AS \"ID товара\",\n    product_name AS \"Товар\",\n    brand AS \"Бренд\",\n    rating AS \"Рейтинг\"\nFROM analytics.mart_product_quality\nWHERE report_type = 'highest_rating'\nORDER BY position;",
+          "display": "table",
+          "visualization_settings": {
+            "table.pivot_column": "Рейтинг",
+            "table.cell_column": "Место"
+          },
+          "dashboard_visualization_settings": {},
+          "row": 0,
+          "col": 0,
+          "size_x": 12,
+          "size_y": 9
+        },
+        {
+          "name": "Топ-10 товаров с наименьшим рейтингом",
+          "description": "Товары с минимальными оценками покупателей",
+          "sql": "SELECT\n    position AS \"Место\",\n    product_id AS \"ID товара\",\n    product_name AS \"Товар\",\n    brand AS \"Бренд\",\n    rating AS \"Рейтинг\"\nFROM analytics.mart_product_quality\nWHERE report_type = 'lowest_rating'\nORDER BY position;",
+          "display": "table",
+          "visualization_settings": {
+            "table.pivot_column": "Рейтинг",
+            "table.cell_column": "Место"
+          },
+          "dashboard_visualization_settings": {},
+          "row": 0,
+          "col": 12,
+          "size_x": 12,
+          "size_y": 9
+        },
+        {
+          "name": "Корреляция рейтинга и объёма продаж",
+          "description": "Коэффициент корреляции Пирсона между рейтингом товара и количеством проданных единиц",
+          "sql": "SELECT\n    ROUND(correlation::numeric, 8)\n        AS \"Коэффициент корреляции\"\nFROM analytics.mart_product_quality\nWHERE report_type = 'rating_sales_correlation';",
+          "display": "scalar",
+          "visualization_settings": {},
+          "dashboard_visualization_settings": {},
+          "row": 9,
+          "col": 0,
+          "size_x": 12,
+          "size_y": 9
+        },
+        {
+          "name": "Топ-10 товаров по количеству отзывов",
+          "description": "Наиболее обсуждаемые товары по количеству отзывов покупателей",
+          "sql": "SELECT\n    position AS \"Место\",\n    product_id AS \"ID товара\",\n    product_name AS \"Товар\",\n    brand AS \"Бренд\",\n    rating AS \"Рейтинг\",\n    reviews AS \"Количество отзывов\"\nFROM analytics.mart_product_quality\nWHERE report_type = 'most_reviews'\nORDER BY position;",
+          "display": "table",
+          "visualization_settings": {
+            "table.pivot_column": "Рейтинг",
+            "table.cell_column": "Место"
+          },
+          "dashboard_visualization_settings": {},
+          "row": 9,
+          "col": 12,
+          "size_x": 12,
+          "size_y": 9
+        }
+      ]
+    }
+  ]
+}
